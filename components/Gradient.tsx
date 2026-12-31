@@ -7,13 +7,18 @@ import { ShaderGradient, ShaderGradientCanvas } from "@shadergradient/react";
 export default function Gradient() {
   const wrap = useRef<HTMLDivElement>(null);
   const [show, setShow] = useState(false);
-  const [still, setStill] = useState(false);
+  const [still, setStill] = useState<boolean | null>(null);
 
   useEffect(() => {
-    setStill(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
     const el = wrap.current;
     if (!el) return;
-    const io = new IntersectionObserver(([entry]) => setShow(entry.isIntersecting), { rootMargin: "400px" });
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        setStill((s) => s ?? window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+        setShow(entry.isIntersecting);
+      },
+      { rootMargin: "400px" },
+    );
     io.observe(el);
     return () => io.disconnect();
   }, []);

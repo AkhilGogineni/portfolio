@@ -1,16 +1,16 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 import LiquidGlass from "liquid-glass-react";
 import Email from "./Email";
+
+const subscribe = () => () => {};
+const canRefract = () => window.matchMedia("(min-width: 901px) and (pointer: fine)").matches;
 
 // The contact button is real refracting glass over the moving gradient on desktop,
 // and a plain frosted button elsewhere.
 export default function GlassButton() {
-  const [liquid, setLiquid] = useState(false);
-  useEffect(() => {
-    setLiquid(window.matchMedia("(min-width: 901px) and (pointer: fine)").matches);
-  }, []);
+  const liquid = useSyncExternalStore(subscribe, canRefract, () => false);
 
   if (!liquid) return <Email className="glass-plain" label="Email me" />;
 

@@ -7,12 +7,15 @@ Akhil's personal site: one static page built with Next.js (App Router), React an
 ```bash
 npm ci              # install from the lockfile
 npm run dev         # dev server on http://localhost:3000
+npm run lint        # ESLint (Next.js rules)
 npx tsc --noEmit    # type check
 npm run build       # production build
 npm start           # serve the build
+npx playwright install chromium   # once, before the first test run
+npm test            # builds, serves on port 4317, runs browser tests at desktop and phone sizes
 ```
 
-There is no lint or test script. CI (`.github/workflows/ci.yml`) runs the type check and build on every PR.
+CI (`.github/workflows/ci.yml`) runs lint, type check, build and tests on every PR. In `tests/`, `current-*.spec.ts` covers behaviour the site has today and `new-*.spec.ts` describes the project pages (`docs/plans/project-pages.md`).
 
 ## Architecture
 
