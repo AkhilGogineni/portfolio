@@ -335,6 +335,8 @@ figcaption b { font-family: var(--display); font-weight: 400; font-size: 16px; }
   .xp li { grid-template-columns: 1fr; gap: 8px; padding: 24px 0; }
   .xp li:hover { padding-left: 0; background: none; }
   .xp-where { text-align: left; }
+  /* The phone frame shrinks here, so scale its drawing to match instead of squeezing it. */
+  .shot.phone .mk { zoom: 0.68; }
   .swap { display: none; }
   .swap.real { display: none; }
 }
