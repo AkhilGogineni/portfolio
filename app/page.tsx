@@ -7,9 +7,8 @@ import GlassButton from "@/components/GlassButton";
 import Gradient from "@/components/Gradient";
 import Motion from "@/components/Motion";
 import Nav from "@/components/Nav";
-import Shots from "@/components/Shots";
+import ProjectHead from "@/components/ProjectHead";
 import SmoothScroll from "@/components/SmoothScroll";
-import Trace from "@/components/Trace";
 import { projects, statusLabel } from "@/content/projects";
 import { education, experience, site } from "@/content/site";
 
@@ -101,67 +100,9 @@ export default function Home() {
             <h2 data-split>Personal projects</h2>
           </header>
 
-          {projects.map((p, i) => (
+          {projects.map((p) => (
             <article key={p.slug} id={p.slug} className="chapter">
-              <header className="chapter-head wrap">
-                <div className="chapter-meta" data-reveal>
-                  <span className="tag">
-                    <b>{pad(i + 1)}</b> {p.when}
-                  </span>
-                  <span className={`led ${p.status}`}>
-                    <i aria-hidden="true" />
-                    {statusLabel[p.status]} · {p.statusNote}
-                  </span>
-                </div>
-                <div className="chapter-title">
-                  <span className="dots" aria-hidden="true">
-                    {pad(i + 1)}
-                  </span>
-                  <h2 data-split>{p.title}</h2>
-                </div>
-                <div className="chapter-intro">
-                  <p className="story" data-reveal>
-                    {p.story}
-                  </p>
-                  <div className="aside" data-reveal>
-                    <ul className="stack">
-                      {p.stack.map((s) => (
-                        <li key={s}>{s}</li>
-                      ))}
-                    </ul>
-                    {p.links.length > 0 && (
-                      <p className="links">
-                        {p.links.map((l) => (
-                          <a key={l.href} href={l.href} className="go" target="_blank" rel="noopener noreferrer">
-                            {l.label}
-                            <span aria-hidden="true">↗</span>
-                          </a>
-                        ))}
-                      </p>
-                    )}
-                  </div>
-                </div>
-              </header>
-
-              <div className="wrap">
-                <Trace nodes={p.diagram.nodes} edges={p.diagram.edges} title={p.title} />
-              </div>
-
-              <Shots shots={p.shots} />
-
-              <div className="decisions wrap">
-                <p className="tag" data-reveal>
-                  {p.status === "planned" ? "The thinking so far" : "Why it's built this way"}
-                </p>
-                <div className="qa">
-                  {p.decisions.map((d) => (
-                    <div key={d.q} data-reveal>
-                      <h3>{d.q}</h3>
-                      <p>{d.a}</p>
-                    </div>
-                  ))}
-                </div>
-              </div>
+              <ProjectHead project={p} />
             </article>
           ))}
         </section>

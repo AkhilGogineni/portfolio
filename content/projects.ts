@@ -30,6 +30,8 @@ export type Project = {
   statusNote: string;
   when: string;
   story: string;
+  // Longer text for the project's own page, one string per paragraph.
+  writeup?: string[];
   decisions: { q: string; a: string }[];
   shots: Shot[];
   stack: string[];

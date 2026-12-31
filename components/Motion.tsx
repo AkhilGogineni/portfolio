@@ -8,7 +8,7 @@ import { gsap, ScrollTrigger, SplitText, useGSAP, prefersReducedMotion } from "@
 //   data-scrub   paragraph whose words light up as you scroll through it
 //   data-magnet  element that leans toward the cursor
 export default function Motion() {
-  useGSAP(() => {
+  useGSAP((_, contextSafe) => {
     const root = document.documentElement;
     if (prefersReducedMotion()) {
       root.classList.remove("js");
@@ -18,9 +18,9 @@ export default function Motion() {
     let cancelled = false;
     const cleanups: (() => void)[] = [];
 
-    document.fonts.ready.then(() => {
-      if (cancelled) return;
-
+    // contextSafe, because this runs after the hook returns: without it, useGSAP would not revert
+    // these animations when the visitor moves to another page.
+    const animate = contextSafe!(() => {
       // Headlines
       gsap.utils.toArray<HTMLElement>("[data-split]").forEach((el) => {
         const split = SplitText.create(el, { type: "lines", mask: "lines", linesClass: "line" });
@@ -87,6 +87,9 @@ export default function Motion() {
       }
 
       ScrollTrigger.refresh();
+    });
+    document.fonts.ready.then(() => {
+      if (!cancelled) animate();
     });
 
     // Magnetic elements
