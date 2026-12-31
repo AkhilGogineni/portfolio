@@ -1,7 +1,7 @@
 // NEW behaviour: the project pages in docs/plans/project-pages.md. Every test here fails until they are built.
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { statusLabel } from "../content/projects";
-import { allProjects, collectErrors, expectNoSidewaysOverflow, expectSeen, expectShown, expectShownAtTop, linkTo } from "./helpers";
+import { allProjects, collectErrors, expectNoSidewaysOverflow, expectSeen, expectShown, expectShownAtTop, expectHomeAnimates, expectStepsFollowScroll, linkTo } from "./helpers";
 
 const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const exactly = (text: string) => new RegExp(`^\\s*${escape(text)}\\s*$`);
@@ -42,9 +42,10 @@ for (const project of allProjects) {
       await expect(h1).toHaveCount(1);
       await expect(h1).toHaveAccessibleName(project.title);
       await expectSeen(h1);
-      // "Label" alone or "Label · note".
-      await expectSeen(main.getByText(new RegExp(`^\\s*${escape(statusLabel[project.status])}\\s*(·|$)`)));
-      await expectSeen(main.getByText(project.statusNote));
+      // "Label" alone or "Label · note". A nav may repeat it, so look outside navigation.
+      const outsideNav = page.locator(":not(nav, nav *)");
+      await expectSeen(main.getByText(new RegExp(`^\\s*${escape(statusLabel[project.status])}\\s*(·|$)`)).and(outsideNav));
+      await expectSeen(main.getByText(project.statusNote).and(outsideNav));
       await expectSeen(main.getByText(project.story, { exact: true }));
       for (const paragraph of project.writeup ?? []) await expectSeen(main.getByText(paragraph, { exact: true }));
       for (const item of project.stack) await expectSeen(main.getByRole("listitem", { includeHidden: true }).filter({ hasText: exactly(item) }));
@@ -79,20 +80,58 @@ for (const project of allProjects) {
       const main = await open(page, project);
       for (const shot of project.shots) {
         await expectSeen(caption(main, shot.title));
-        if (shot.kind !== "image") continue;
-        const image = main.getByRole("img", { name: shot.title, exact: true, includeHidden: true });
-        await image.scrollIntoViewIfNeeded();
-        await expect.poll(() => image.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+        if (shot.kind === "image") await expectSeen(main.getByRole("img", { name: shot.title, exact: true, includeHidden: true }));
+        // A drawn stand-in has to draw something: an empty frame with a caption is not a screenshot.
+        if (shot.kind === "mock") {
+          const figure = main.locator("figure").filter({ has: page.locator("figcaption").getByText(shot.title, { exact: true }) });
+          await expectSeen(figure, { any: true, skip: "figcaption" });
+        }
       }
+    });
+
+    test("the active diagram step follows scrolling", async ({ page }) => {
+      await open(page, project);
+      await expectStepsFollowScroll(page, project);
     });
 
     test("shows no other project's content", async ({ page }) => {
       const main = await open(page, project);
       await expect(main.getByText(project.story, { exact: true })).toHaveCount(1);
+
+      // The tech list holds this project's stack and nothing else.
+      const first = main.getByRole("listitem", { includeHidden: true }).filter({ hasText: exactly(project.stack[0]) });
+      const tech = await first.locator("xpath=..").locator("> *").allTextContents();
+      expect(tech.map((item) => item.trim()).sort()).toEqual([...project.stack].sort());
+
+      // Everything on the page except navigation, which may name other projects.
+      const shown = await page.evaluate(() => {
+        const body = document.body.cloneNode(true) as HTMLElement;
+        body.querySelectorAll("nav, script, style, template, noscript").forEach((el) => el.remove());
+        const texts: string[] = [];
+        const walker = document.createTreeWalker(body, NodeFilter.SHOW_TEXT);
+        while (walker.nextNode()) texts.push(walker.currentNode.textContent!.trim());
+        for (const el of body.querySelectorAll("[aria-label], [alt], [title]"))
+          for (const name of ["aria-label", "alt", "title"]) if (el.hasAttribute(name)) texts.push(el.getAttribute(name)!.trim());
+        return {
+          texts,
+          items: [...body.querySelectorAll("li")].map((li) => li.textContent!.trim()),
+          hrefs: [...body.querySelectorAll("a")].map((a) => a.getAttribute("href")),
+        };
+      });
+      // Wording this project uses itself is allowed even if another project shares it.
+      const own = JSON.stringify(project);
+      const whole = shown.texts.join(" ");
+      const mentions = (word: string) => shown.texts.some((t) => new RegExp(`(^|\\W)${escape(word)}($|\\W)`).test(t));
+      const leaks: string[] = [];
       for (const other of allProjects.filter((p) => p !== project)) {
-        for (const text of [other.story, ...other.decisions.map((d) => d.a), ...other.diagram.nodes.map((n) => n.note)])
-          await expect(main).not.toContainText(text);
+        for (const text of [other.story, ...(other.writeup ?? []), ...other.decisions.flatMap((d) => [d.q, d.a]), ...other.diagram.nodes.map((n) => n.note)])
+          if (!own.includes(JSON.stringify(text).slice(1, -1)) && whole.includes(text)) leaks.push(text);
+        for (const word of [other.title, other.statusNote]) if (!own.includes(word) && mentions(word)) leaks.push(word);
+        for (const { title } of other.shots) if (!own.includes(title) && shown.texts.includes(title)) leaks.push(title);
+        for (const item of other.stack) if (!project.stack.includes(item) && shown.items.includes(item)) leaks.push(item);
+        for (const { href } of other.links) if (!own.includes(href) && shown.hrefs.includes(href)) leaks.push(href);
       }
+      expect(leaks).toEqual([]);
     });
 
     test("nav links lead to the home page sections", async ({ page }) => {
@@ -151,8 +190,9 @@ test.describe("home page", () => {
     await page.goto("/");
     for (const project of allProjects) {
       const link = pageLink(page, project);
-      await expect(link).toHaveAccessibleName(/\S/);
+      // Scroll to it first: a link in a block that has not revealed yet has no accessible name.
       await expectSeen(link);
+      await expect(link).toHaveAccessibleName(/\S/);
     }
   });
 
@@ -176,6 +216,7 @@ test.describe("home page", () => {
 
   for (const way of ["the nav link", "browser back"] as const) {
     test(`to a project and home again by ${way} keeps the text visible, with no errors`, async ({ page }) => {
+      test.slow();
       const errors = collectErrors(page);
       await page.goto("/");
       const main = page.getByRole("main", { includeHidden: true });
@@ -187,6 +228,7 @@ test.describe("home page", () => {
         await link.click();
         await expect(page).toHaveURL(`/projects/${project.slug}`);
         await expect(page.getByRole("heading", { level: 1, includeHidden: true })).toHaveAccessibleName(project.title);
+        await expectStepsFollowScroll(page, project);
         await expectSeen(page.getByRole("heading", { level: 1, includeHidden: true }));
         await expectSeen(main.getByText(project.story, { exact: true }));
         await expectSeen(main.getByText(project.decisions[0].a, { exact: true }));
@@ -195,6 +237,7 @@ test.describe("home page", () => {
         else await page.getByRole("navigation", { name: "Sections", includeHidden: true }).getByRole("link", { name: "Personal projects", includeHidden: true }).click();
         await expect(page).toHaveURL((url) => url.pathname === "/");
 
+        await expectHomeAnimates(page);
         await expectHomeReadable(page);
       }
       expect(errors).toEqual([]);

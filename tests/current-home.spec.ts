@@ -2,7 +2,7 @@
 import { expect, test } from "@playwright/test";
 import { statusLabel } from "../content/projects";
 import { education, experience, site } from "../content/site";
-import { allProjects, collectErrors, expectNoSidewaysOverflow, expectSeen, expectShown, linkTo } from "./helpers";
+import { allProjects, collectErrors, expectNoSidewaysOverflow, expectHomeAnimates, expectSeen, expectShown, linkTo, takesOverWheel } from "./helpers";
 
 // Role queries pass includeHidden because blocks stay visibility:hidden until scrolled to.
 // expectSeen and expectShown are what judge whether a reader can see them.
@@ -23,6 +23,11 @@ test("hero and status board", async ({ page }) => {
     await expect(entry).toContainText(statusLabel[project.status]);
     await expectSeen(entry);
   }
+});
+
+test("blocks reveal and headings animate as you scroll, with smooth scrolling", async ({ page }) => {
+  await page.goto("/");
+  await expectHomeAnimates(page);
 });
 
 test("about, experience, education and contact", async ({ page }) => {
@@ -114,6 +119,7 @@ test("reduced motion shows the content without any scrolling animation", async (
   await expectShown(main.getByRole("paragraph", { includeHidden: true }).filter({ hasText: "I study computer science" }));
   for (const project of allProjects) await expectShown(main.getByText(project.story, { exact: true }));
   await expectShown(main.getByRole("heading", { name: /Building something interesting/, includeHidden: true }));
+  expect(await takesOverWheel(page), "scrolling is left to the browser").toBe(false);
 });
 
 test("an unknown address returns 404", async ({ request }) => {
