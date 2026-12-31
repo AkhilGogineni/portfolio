@@ -1,14 +1,16 @@
+import Link from "next/link";
+
 export default function Nav() {
   return (
     <div className="nav-wrap">
       <nav className="nav" aria-label="Sections">
-        <a href="#top" className="nav-name">
+        <Link href="/#top" className="nav-name">
           <i aria-hidden="true" />
           Akhil Gogineni
-        </a>
-        <a href="#work">Personal projects</a>
-        <a href="#experience">Experience</a>
-        <a href="#contact">Contact</a>
+        </Link>
+        <Link href="/#work">Personal projects</Link>
+        <Link href="/#experience">Experience</Link>
+        <Link href="/#contact">Contact</Link>
       </nav>
     </div>
   );
