@@ -136,30 +136,35 @@ function Bars() {
 export default function Field() {
   const wrap = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(true);
-  const [ready, setReady] = useState(false);
-  const [still, setStill] = useState(false);
-  const [zoom, setZoom] = useState(64);
+  // Read from the browser once, on the observer's first report. The canvas waits for it.
+  const [setup, setSetup] = useState<{ still: boolean; zoom: number } | null>(null);
 
   useEffect(() => {
-    setZoom(window.innerWidth < 720 ? 34 : Math.max(52, window.innerWidth / 22));
-    setStill(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-    setReady(true);
     const el = wrap.current;
     if (!el) return;
-    const io = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting));
+    const io = new IntersectionObserver(([entry]) => {
+      setSetup(
+        (s) =>
+          s ?? {
+            still: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+            zoom: window.innerWidth < 720 ? 34 : Math.max(52, window.innerWidth / 22),
+          },
+      );
+      setVisible(entry.isIntersecting);
+    });
     io.observe(el);
     return () => io.disconnect();
   }, []);
 
   return (
     <div ref={wrap} className="field" aria-hidden="true">
-      {ready && (
+      {setup && (
         <Canvas
           orthographic
-          camera={{ position: [12, 9.5, 12], zoom, near: -60, far: 120 }}
+          camera={{ position: [12, 9.5, 12], zoom: setup.zoom, near: -60, far: 120 }}
           dpr={[1, 1.75]}
           gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
-          frameloop={still ? "demand" : visible ? "always" : "never"}
+          frameloop={setup.still ? "demand" : visible ? "always" : "never"}
           onCreated={({ camera }) => camera.lookAt(0, 0, 0)}
         >
           <Bars />
