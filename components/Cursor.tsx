@@ -25,6 +25,7 @@ export default function Cursor() {
     return () => {
       window.removeEventListener("mousemove", move);
       window.removeEventListener("mouseover", over);
+      gsap.killTweensOf(el);
     };
   }, []);
   return <div ref={ref} className="cursor" aria-hidden="true" />;
