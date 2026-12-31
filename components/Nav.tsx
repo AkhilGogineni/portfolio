@@ -15,24 +15,16 @@ const toSection = (hash: string) => (e: { preventDefault: () => void }) => {
 };
 
 export default function Nav() {
-  // Back to an address with a hash would jump to that section, so remember where the visitor left.
+  // Back to an address with a hash returns to that section, not to where the visitor was. So drop
+  // the hash when they leave, and the browser restores their position.
   useEffect(() => {
-    const { leftAt, ...state } = window.history.state ?? {};
-    let frame = 0;
-    if (leftAt !== undefined) {
-      window.history.replaceState(state, "");
-      frame = requestAnimationFrame(() => window.scrollTo(0, leftAt));
-    }
     const leave = (e: MouseEvent) => {
       const link = (e.target as Element).closest?.("a");
-      if (link?.origin === window.location.origin && link.pathname !== window.location.pathname)
-        window.history.replaceState({ ...window.history.state, leftAt: window.scrollY }, "");
+      if (window.location.hash && link?.origin === window.location.origin && link.pathname !== window.location.pathname)
+        window.history.replaceState(null, "", window.location.pathname);
     };
     window.addEventListener("click", leave, true);
-    return () => {
-      cancelAnimationFrame(frame);
-      window.removeEventListener("click", leave, true);
-    };
+    return () => window.removeEventListener("click", leave, true);
   }, []);
 
   return (
