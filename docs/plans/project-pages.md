@@ -1,6 +1,6 @@
 # Project pages
 
-Each project gets `/projects/<slug>`. Lint and tests come first. Status: **awaiting approval**.
+Each project gets `/projects/<slug>`. Lint and tests come first. Status: **approved**.
 
 ## Decisions
 - Pages use the existing text (story, decisions, diagram notes). An optional `writeup?: string[]` on `Project` holds longer text later. No new claims are written.
@@ -11,6 +11,8 @@ Each project gets `/projects/<slug>`. Lint and tests come first. Status: **await
 
 ## Order
 `P1 -> P2`. No parallel work: P2 is checked by P1's tests.
+
+Branches and PRs are stacked, one per change: `feat/project-pages` -> `main`, `feat/p1-lint-tests` -> `feat/project-pages`, `feat/p2-project-pages` -> `feat/p1-lint-tests`. Merge in that order. Each builder gets a `git worktree` next to the repo and confirms its folder and branch first.
 
 ## Contract between P1 and P2
 - Route `/projects/<slug>` for every entry in `content/projects.ts`; other slugs return 404.
