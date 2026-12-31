@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import Cursor from "@/components/Cursor";
+import Foot from "@/components/Foot";
 import Motion from "@/components/Motion";
 import Nav from "@/components/Nav";
 import ProjectHead from "@/components/ProjectHead";
@@ -37,33 +39,43 @@ export default async function ProjectPage(props: Props) {
       <div className="grain" aria-hidden="true" />
       <Nav />
 
-      <main className="work project">
-        <div className="thread" aria-hidden="true">
-          <span data-thread />
-        </div>
-        <article className="chapter">
-          <ProjectHead project={p} page />
-
-          <div className="wrap">
-            <Trace nodes={p.diagram.nodes} edges={p.diagram.edges} title={p.title} />
+      <main id="top">
+        <div className="work project">
+          <div className="thread" aria-hidden="true">
+            <span data-thread />
           </div>
+          <article className="chapter">
+            <ProjectHead project={p} page />
 
-          <Shots shots={p.shots} />
-
-          <div className="decisions wrap">
-            <p className="tag" data-reveal>
-              {p.status === "planned" ? "The thinking so far" : "Why it's built this way"}
-            </p>
-            <div className="qa">
-              {p.decisions.map((d) => (
-                <div key={d.q} data-reveal>
-                  <h3>{d.q}</h3>
-                  <p>{d.a}</p>
-                </div>
-              ))}
+            <div className="wrap">
+              <Trace nodes={p.diagram.nodes} edges={p.diagram.edges} title={p.title} />
             </div>
-          </div>
-        </article>
+
+            <Shots shots={p.shots} />
+
+            <div className="decisions wrap">
+              <p className="tag" data-reveal>
+                {p.status === "planned" ? "The thinking so far" : "Why it's built this way"}
+              </p>
+              <div className="qa">
+                {p.decisions.map((d) => (
+                  <div key={d.q} data-reveal>
+                    <h3>{d.q}</h3>
+                    <p>{d.a}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div className="wrap" data-reveal>
+              <p className="links">
+                <Link href="/#work" className="go back">
+                  <span aria-hidden="true">←</span>Back to projects
+                </Link>
+              </p>
+            </div>
+          </article>
+        </div>
+        <Foot />
       </main>
     </>
   );

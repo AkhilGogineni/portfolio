@@ -1,8 +1,8 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
-import Clock from "@/components/Clock";
 import Cursor from "@/components/Cursor";
 import Field from "@/components/Field";
+import Foot from "@/components/Foot";
 import GlassButton from "@/components/GlassButton";
 import Gradient from "@/components/Gradient";
 import Motion from "@/components/Motion";
@@ -156,13 +156,7 @@ export default function Home() {
               )}
             </div>
           </div>
-          <footer className="foot wrap">
-            <span>© {new Date().getFullYear()} {site.name}</span>
-            <span>
-              Charlottesville, VA · <Clock />
-            </span>
-            <a href="#top">Back to top ↑</a>
-          </footer>
+          <Foot />
         </section>
       </main>
     </>
