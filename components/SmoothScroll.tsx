@@ -10,7 +10,7 @@ import { gsap, ScrollTrigger, prefersReducedMotion } from "@/lib/gsap";
 export default function SmoothScroll() {
   useEffect(() => {
     if (prefersReducedMotion()) return;
-    const lenis = new Lenis({ lerp: 0.11, anchors: { offset: -40 } });
+    const lenis = new Lenis({ lerp: 0.11, anchors: { offset: -40 }, stopInertiaOnNavigate: true });
     lenis.on("scroll", ScrollTrigger.update);
     const raf = (time: number) => lenis.raf(time * 1000);
     gsap.ticker.add(raf);

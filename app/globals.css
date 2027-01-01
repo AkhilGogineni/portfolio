@@ -122,15 +122,17 @@ mark { background: none; color: var(--hot); }
 
 .chapter { padding-bottom: clamp(110px, 18vh, 230px); }
 .chapter-head { padding-top: 22px; }
+.project .chapter-head { padding-top: 100px; }
 .chapter-meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 24px; padding: 16px 0; border-top: 1px solid var(--line-2); }
 .chapter-title { display: flex; align-items: flex-end; gap: clamp(16px, 2.6vw, 44px); padding: clamp(26px, 6vh, 70px) 0 clamp(26px, 5vh, 60px); }
 .dots {
   font-family: var(--dot); font-weight: 900; line-height: 0.74; font-size: clamp(74px, 13vw, 230px); letter-spacing: -0.02em;
   background: linear-gradient(170deg, var(--p1), var(--p4) 55%, var(--p6)); -webkit-background-clip: text; background-clip: text; color: transparent; flex: none;
 }
-.chapter-title h2 { font-size: clamp(36px, 6.4vw, 118px); max-width: 13ch; text-wrap: balance; padding-bottom: 0.04em; }
+.chapter-title h1, .chapter-title h2 { font-size: clamp(36px, 6.4vw, 118px); max-width: 13ch; text-wrap: balance; padding-bottom: 0.04em; }
 .chapter-intro { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(26px, 5vw, 100px); padding-bottom: clamp(40px, 7vh, 90px); }
 .story { font-size: clamp(19px, 1.65vw, 27px); line-height: 1.38; margin: 0; letter-spacing: -0.01em; max-width: 34em; }
+.writeup { margin: 1.2em 0 0; max-width: 40em; }
 .stack { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
 .stack li { font-family: var(--mono); font-size: 12px; padding: 4px 10px; border: 1px solid var(--line-2); color: var(--p2); }
 .links { display: flex; flex-wrap: wrap; gap: 12px 28px; margin: 26px 0 0; }
@@ -139,6 +141,7 @@ mark { background: none; color: var(--hot); }
 .go:hover::after { transform: scaleX(0); transform-origin: left; }
 .go span { color: var(--hot); transition: transform 0.4s cubic-bezier(0.19, 1, 0.22, 1); display: inline-block; }
 .go:hover span { transform: translate(3px, -3px); }
+.go.back:hover span { transform: translateX(-3px); }
 
 /* ── Trace: pinned diagram + scrolling steps ── */
 .trace { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(22px, 3.6vw, 70px); align-items: start; }
@@ -333,6 +336,8 @@ figcaption b { font-family: var(--display); font-weight: 400; font-size: 16px; }
   .xp li { grid-template-columns: 1fr; gap: 8px; padding: 24px 0; }
   .xp li:hover { padding-left: 0; background: none; }
   .xp-where { text-align: left; }
+  /* The phone frame shrinks here, so scale its drawing to match instead of squeezing it. */
+  .shot.phone .mk { zoom: 0.68; }
   .swap { display: none; }
   .swap.real { display: none; }
 }
